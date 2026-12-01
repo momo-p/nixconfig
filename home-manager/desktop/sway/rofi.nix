@@ -70,6 +70,7 @@
     configuration = {
       modi = "drun,run,filebrowser,window,clip:${clip},keysheet:${keys},power:${power},wallpaper:${wallpaper},cursor:${cursor}";
       show-icons = true;
+      click-to-exit = true;
       display-drun = "";
       display-run = "";
       display-filebrowser = "";

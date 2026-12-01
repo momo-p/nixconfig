@@ -279,7 +279,6 @@ in {
       layer_effects "rofi" {
         blur enable;
         blur_ignore_transparent enable;
-        shadows enable;
         corner_radius 24;
       }
 

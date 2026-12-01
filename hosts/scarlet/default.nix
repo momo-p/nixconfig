@@ -99,7 +99,6 @@
         support32Bit = true;
       };
       pulse.enable = true;
-      jack.enable = true;
       extraConfig = {
         pipewire = {
           "10-clock-rate" = {

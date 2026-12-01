@@ -113,17 +113,11 @@
   xdg.configFile = {
     "lf/colors" = {
       enable = true;
-      source = pkgs.fetchurl {
-        url = "https://raw.githubusercontent.com/gokcehan/lf/r42/etc/colors.example";
-        hash = "sha256-cYJlXuRjuotQ1aynPG5+UGK2nBBNg/6xRiGs2mBpKeY=";
-      };
+      source = "${pkgs.lf.src}/etc/colors.example";
     };
     "lf/icons" = {
       enable = true;
-      source = pkgs.fetchurl {
-        url = "https://raw.githubusercontent.com/gokcehan/lf/r42/etc/icons.example";
-        hash = "sha256-c0orDQO4hedh+xaNrovC0geh5iq2K+e+PZIL5abxnIk=";
-      };
+      source = "${pkgs.lf.src}/etc/icons.example";
     };
   };
 }

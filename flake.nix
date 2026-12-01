@@ -110,7 +110,19 @@
   in {
     formatter = forEachSystem (pkgs: pkgs.alejandra);
 
-    apps = forEachSystem (pkgs: {
+    apps = forEachSystem (pkgs: rec {
+      update = {
+        type = "app";
+        program = nixpkgs.lib.getExe (pkgs.writeShellApplication {
+          name = "update";
+          runtimeInputs = with pkgs; [git nix];
+          text = ''
+            nix flake update --flake "$(git rev-parse --show-toplevel)"
+            ${update-claude.program}
+          '';
+        });
+      };
+
       update-claude = {
         type = "app";
         program = nixpkgs.lib.getExe (pkgs.writeShellApplication {

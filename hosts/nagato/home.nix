@@ -28,7 +28,7 @@
 
     discord
     firefox-devedition
-    google-chrome
+    (google-chrome.override {commandLineArgs = "--ozone-platform=x11";})
   ];
 
   home.sessionVariables = {

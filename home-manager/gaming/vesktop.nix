@@ -11,6 +11,7 @@ in {
   programs.vesktop = {
     enable = true;
     package = vencordPkgs.vesktop;
+    mutableSettings = true;
 
     settings = {
       arRPC = true;

@@ -31,7 +31,7 @@ Singleton {
         return list.length ? list[0] : null;
     }
 
-    // sway leaves representation empty exactly when a workspace holds nothing
+    // representation stays "H[]" after the last window closes; focus empties
     readonly property bool desktopEmpty: {
         const sc = mainScreen;
         if (!sc)
@@ -42,7 +42,7 @@ Singleton {
             if (!w.active || !w.monitor || w.monitor.name !== sc.name)
                 continue;
             const o = w.lastIpcObject;
-            return !o || !o.representation || o.representation === "";
+            return !o || !o.focus || o.focus.length === 0;
         }
         return false;
     }
@@ -78,6 +78,16 @@ Singleton {
             return s ? s : mainScreen;
         }
         return mainScreen;
+    }
+
+    // I3 only tracks workspace events, so workspace state goes stale when windows open or close
+    I3IpcListener {
+        subscriptions: ["window"]
+        onIpcEvent: event => {
+            const change = JSON.parse(event.data).change;
+            if (change === "new" || change === "close" || change === "move" || change === "floating")
+                I3.refreshWorkspaces();
+        }
     }
 
     function cycleIme(): void {

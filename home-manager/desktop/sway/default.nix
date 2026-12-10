@@ -192,6 +192,20 @@ in {
     };
   };
 
+  # swayidle only sees fullscreen inhibits; this blocks idle while any app plays audio.
+  systemd.user.services.wayland-pipewire-idle-inhibit = {
+    Unit = {
+      Description = "Inhibit Wayland idle while audio plays";
+      PartOf = [config.wayland.systemd.target];
+      After = [config.wayland.systemd.target];
+    };
+    Service = {
+      ExecStart = "${pkgs.wayland-pipewire-idle-inhibit}/bin/wayland-pipewire-idle-inhibit";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [config.wayland.systemd.target];
+  };
+
   wayland.windowManager.sway = {
     enable = true;
     package = pkgs.swayfx;

@@ -21,6 +21,20 @@
     [ -f "$dir/edited.png" ] || exit 0
     ${pkgs.swayimg}/bin/swayimg --appid screenshot-pin -e 'swayimg.text.visible = false' "$dir/edited.png"
   '';
+  # toggles a wf-recorder capture with desktop audio; a second press of either bind stops it
+  record = pkgs.writeShellScript "screen-record" ''
+    ${pkgs.procps}/bin/pkill -INT -x wf-recorder && exit 0
+    case $1 in
+      area) geom=$(${pkgs.slurp}/bin/slurp) || exit 0; target=(-g "$geom") ;;
+      *) target=(-o "$(swaymsg -t get_outputs | ${pkgs.jq}/bin/jq -r '.[] | select(.focused).name')") ;;
+    esac
+    mkdir -p ~/Videos
+    file=~/Videos/rec-$(date +%Y%m%d-%H%M%S).mp4
+    ${pkgs.libnotify}/bin/notify-send -t 1000 "Recording" "Press again to stop"
+    sleep 1
+    ${pkgs.wf-recorder}/bin/wf-recorder "''${target[@]}" --audio="$(${pkgs.pulseaudio}/bin/pactl get-default-sink).monitor" -f "$file"
+    ${pkgs.libnotify}/bin/notify-send "Recording saved" "$file"
+  '';
   menu = "${rofi} -show drun";
 
   # quickshell keys instances by the literal path the shell was started with
@@ -111,6 +125,10 @@
         ["${modifier}+Shift+s" "exec ${annotate} output" "Screenshot and edit"]
         ["Shift+Print" "exec ${annotate} screen" "Screenshot all screens and edit"]
         ["${modifier}+Print" "exec grimshot save area ~/Pictures/shot-$(date +%Y%m%d-%H%M%S).png" "Screenshot area to file"]
+        ["Ctrl+Print" "exec ${record} output" "Record screen with audio (again to stop)"]
+        ["Ctrl+Shift+Print" "exec ${record} area" "Record area with audio (again to stop)"]
+        ["${modifier}+Shift+r" "exec ${record} output" "Record screen with audio (again to stop)"]
+        ["${modifier}+Alt+r" "exec ${record} area" "Record area with audio (again to stop)"]
         ["${modifier}+w" "exec ${rofi} -show wallpaper" "Wallpaper picker"]
         ["${modifier}+Shift+w" "exec ${pkgs.wpaperd}/bin/wpaperctl next" "Next wallpaper"]
         ["${modifier}+c" "exec ${rofi} -show cursor" "Cursor picker"]
